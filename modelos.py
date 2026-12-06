@@ -1,0 +1,20 @@
+class Producto:
+    def __init__(self, nombre_recibido, precio_recibido, stock_recibido):
+        self.nombre = nombre_recibido
+        self.precio_cents = precio_recibido
+        self.stock = stock_recibido
+
+    def precio_formateado(self):
+        euros = self.precio_cents // 100
+        centimos = self.precio_cents % 100
+        return f"{euros},{centimos:02d} €"
+    
+    def estado(self):
+        if self.stock == 1:
+            return "¡Última unidad!"
+        if self.stock == 0:
+            return "Agotado"
+        return f"Disponible: {self.stock} uds."
+    
+    def linea_catalogo(self):
+        return f"{self.nombre} - {self.precio_formateado()} - {self.estado()}"
