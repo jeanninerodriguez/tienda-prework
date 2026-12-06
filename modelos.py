@@ -1,8 +1,10 @@
+import validaciones
+
 class Producto:
     def __init__(self, nombre_recibido, precio_recibido, stock_recibido, peso_recibido=None):
-        if not isinstance(precio_recibido, int) or precio_recibido <= 0:
+        if  not validaciones.es_precio_valido(precio_recibido):
             raise ValueError(f"Precio no válido: debe ser un entero en céntimos positivo, recibí: {precio_recibido}")
-        if peso_recibido is not None and (not isinstance(peso_recibido, int) or peso_recibido <= 0):
+        if not validaciones.es_peso_valido(peso_recibido):
             raise ValueError(f"Peso recibido no válido: debe ser un entero en gramos positivo, recibí: {peso_recibido}")
 
         self.nombre = nombre_recibido
