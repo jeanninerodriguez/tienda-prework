@@ -3,3 +3,6 @@ def es_precio_valido(precio):
 
 def es_peso_valido(peso):
     return peso is None or (isinstance(peso, int) and peso > 0)
+
+def es_stock_valido(stock):
+    return isinstance(stock, int) and stock >= 0
