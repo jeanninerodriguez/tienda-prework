@@ -42,3 +42,8 @@ def test_zapatilla_mayor_que_stock_sell(zapatillas_stock_cinco):
     with pytest.raises(StockInsuficiente):
         zapatillas_stock_cinco.sell(8)
     assert zapatillas_stock_cinco.stock == 5
+
+def test_zapatilla_valor_negativo_sell(zapatillas_stock_cinco):
+    with pytest.raises(ValueError):
+        zapatillas_stock_cinco.sell(-1)
+    assert zapatillas_stock_cinco.stock == 5

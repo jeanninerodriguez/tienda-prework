@@ -33,6 +33,8 @@ class Producto:
         return f"{self.nombre} - {self.precio_formateado()} - {self.estado()}"
 
     def sell(self, cantidad):
+        if not validaciones.es_cantidad_valida(cantidad):
+            raise ValueError(f"Cantidad no válida debe ser un entero mayor que 0, recibí: {cantidad}")
         if cantidad > self.stock:
             raise StockInsuficiente(f"Stock insuficiente: Solicitó {cantidad} y solo hay {self.stock}")
         self.stock -= cantidad

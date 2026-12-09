@@ -6,3 +6,6 @@ def es_peso_valido(peso):
 
 def es_stock_valido(stock):
     return isinstance(stock, int) and stock >= 0
+
+def es_cantidad_valida(cantidad):
+    return isinstance(cantidad, int) and cantidad > 0
