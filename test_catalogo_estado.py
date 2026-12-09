@@ -1,16 +1,17 @@
+import pytest
 from modelos import Producto
 from catalogo import calcular_estado
 
-def crear_catalogo_prueba():
+
+@pytest.fixture
+def pantalon_nuevo():
     return Producto("Pantalon básica", 2098, 1)
 
-def test_venta_resta_stock():
-    articulo=crear_catalogo_prueba()
-    articulo.stock -= 1
-    assert articulo.stock == 0
+def test_venta_resta_stock(pantalon_nuevo):
+    pantalon_nuevo.stock -= 1
+    assert pantalon_nuevo.stock == 0
 
 
-def test_pantalon_es_ultima_unidad():
-    articulo=crear_catalogo_prueba()
-    estado=calcular_estado(articulo.stock)
+def test_pantalon_es_ultima_unidad(pantalon_nuevo):
+    estado=calcular_estado(pantalon_nuevo.stock)
     assert estado == "¡Última unidad!"
