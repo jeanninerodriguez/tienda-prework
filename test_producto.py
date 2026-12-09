@@ -43,7 +43,8 @@ def test_zapatilla_mayor_que_stock_sell(zapatillas_stock_cinco):
         zapatillas_stock_cinco.sell(8)
     assert zapatillas_stock_cinco.stock == 5
 
-def test_zapatilla_valor_negativo_sell(zapatillas_stock_cinco):
+@pytest.mark.parametrize("cantidad_mala", [0, -1, 2.5, "dos"])
+def test_sell_cantidad_no_valida_no_vende(zapatillas_stock_cinco, cantidad_mala):
     with pytest.raises(ValueError):
-        zapatillas_stock_cinco.sell(-1)
+        zapatillas_stock_cinco.sell(cantidad_mala)
     assert zapatillas_stock_cinco.stock == 5
