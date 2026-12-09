@@ -1,5 +1,5 @@
 import pytest
-from modelos import Producto
+from modelos import Producto, StockInsuficiente
 
 
 def test_stock_decimal_lanza_error():
@@ -33,3 +33,12 @@ def zapatillas_stock_cinco():
 def test_zapatilla_normal_sell(zapatillas_stock_cinco):
     zapatillas_stock_cinco.sell(2)
     assert zapatillas_stock_cinco.stock == 3
+
+def test_zapatilla_stock_exacto_sell(zapatillas_stock_cinco):
+    zapatillas_stock_cinco.sell(5)
+    assert zapatillas_stock_cinco.stock == 0
+
+def test_zapatilla_mayor_que_stock_sell(zapatillas_stock_cinco):
+    with pytest.raises(StockInsuficiente):
+        zapatillas_stock_cinco.sell(8)
+    assert zapatillas_stock_cinco.stock == 5

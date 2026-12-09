@@ -1,5 +1,8 @@
 import validaciones
 
+class StockInsuficiente(Exception):
+    pass
+
 class Producto:
     def __init__(self, nombre_recibido, precio_recibido, stock_recibido=0, peso_recibido=None):
         if  not validaciones.es_precio_valido(precio_recibido):
@@ -30,5 +33,7 @@ class Producto:
         return f"{self.nombre} - {self.precio_formateado()} - {self.estado()}"
 
     def sell(self, cantidad):
+        if cantidad > self.stock:
+            raise StockInsuficiente(f"Stock insuficiente: Solicitó {cantidad} y solo hay {self.stock}")
         self.stock -= cantidad
          
