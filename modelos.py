@@ -28,3 +28,7 @@ class Producto:
     
     def linea_catalogo(self):
         return f"{self.nombre} - {self.precio_formateado()} - {self.estado()}"
+
+    def sell(self, cantidad):
+        self.stock -= cantidad
+         

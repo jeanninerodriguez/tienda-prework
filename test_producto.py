@@ -1,11 +1,11 @@
 import pytest
 from modelos import Producto
 
+
 def test_stock_decimal_lanza_error():
     with pytest.raises(ValueError):
         Producto("Taza", 1250, 2.5)
     
-
 def test_stock_borde_negativo_lanza_error():
     with pytest.raises(ValueError):
         Producto("Taza", 1250, -1)
@@ -25,3 +25,11 @@ def test_stock_valido_se_guarda():
 def test_stock_sin_valor_se_guarda():
     producto = Producto("Taza", 1250)
     assert producto.stock == 0
+
+@pytest.fixture
+def zapatillas_stock_cinco():
+    return Producto("Zapatillas deportivas", 1090, 5)
+
+def test_zapatilla_normal_sell(zapatillas_stock_cinco):
+    zapatillas_stock_cinco.sell(2)
+    assert zapatillas_stock_cinco.stock == 3
