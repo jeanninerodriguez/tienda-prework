@@ -64,18 +64,18 @@ def buscar_producto(id_buscado):
             return cada_producto
     raise ProductoNoEncontrado(f"No existe el producto con id {id_buscado}")
 
+if __name__ == "__main__":
+    try:
+        producto = buscar_producto(99)
+        print(producto)
+    except ProductoNoEncontrado as error:
+        print(f"404: {error}")
 
-try:
-    producto = buscar_producto(99)
-    print(producto)
-except ProductoNoEncontrado as error:
-    print(f"404: {error}")
-
-try:
-    precio = formatear_precio("1599")
-    print(precio)
-except PrecioNoValido as error:
-    print(f"500: {error}")
+    try:
+        precio = formatear_precio("1599")
+        print(precio)
+    except PrecioNoValido as error:
+        print(f"500: {error}")
 
 
 # print ( len(catalogo) )
