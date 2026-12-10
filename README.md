@@ -21,4 +21,4 @@ pytest -v
 
 ## Estado
 - Hecho: modelo `Producto`, validaciones y tests en verde.
-- Siguiente: `place_order` (todo o nada) en una rama con su propio PR.
+- Siguiente: `place_order` (todo o nada) en una rama con su propio PR; después, pedidos con transacciones y Docker.
