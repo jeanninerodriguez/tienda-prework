@@ -1,0 +1,12 @@
+from modelos import StockInsuficiente
+import validaciones
+
+
+def place_order(lineas):
+    for producto, cantidad in lineas:
+        if not validaciones.es_cantidad_valida(cantidad):
+            raise ValueError(f"Cantidad no válida debe ser un entero mayor que 0, recibí: {cantidad}")
+        if cantidad > producto.stock:
+            raise StockInsuficiente(f"Stock insuficiente: Solicitó {cantidad} y solo hay {producto.stock}")
+    for producto, cantidad in lineas:
+        producto.sell(cantidad)
