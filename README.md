@@ -21,4 +21,4 @@ pytest -v
 
 ## Estado
 - Hecho: modelo `Producto`, validaciones y tests en verde.
-- Siguiente: lógica de pedidos de "todo o nada" (`place_order`) y, más adelante, una API REST con FastAPI, base de datos y Docker.
+- Siguiente: `place_order` (todo o nada) en una rama con su propio PR.
