@@ -1,5 +1,7 @@
 import csv
 import logging
+from collections import defaultdict
+
 
 RUTA_PEDIDOS = "datos/pedidos.csv"
 
@@ -16,11 +18,9 @@ def leer_pedidos(ruta):
             yield fila
 
 def resumir(pedidos):
-    resumen = {}
+    resumen = defaultdict(lambda: {"unidades": 0, "total_cents": 0})
     for p in pedidos:
         clave = (p["fecha"][:7], p["categoria"])
-        if clave not in resumen:
-            resumen[clave] = {"unidades": 0, "total_cents": 0}
         resumen[clave]["unidades"] += p["cantidad"]
         resumen[clave]["total_cents"] += p["total_cents"]
     return resumen
