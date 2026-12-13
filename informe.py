@@ -27,5 +27,7 @@ def resumir(pedidos):
 
 if __name__ == "__main__":
     resumen = resumir(leer_pedidos(RUTA_PEDIDOS))
-    for clave, datos in resumen.items():
-        print(clave, datos)
+    print(f"{'Mes':<8} {'Categoría':<10} {'Uds':>4} {'Total €':>10}")
+    for (mes, categoria), datos in resumen.items():
+        euros = datos["total_cents"] / 100
+        print(f"{mes:<8} {categoria:<10} {datos['unidades']:>4} {euros:>10.2f}")
