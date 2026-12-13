@@ -1,3 +1,4 @@
+import argparse
 import csv
 import logging
 import sys
@@ -28,10 +29,21 @@ def resumir(pedidos):
     return resumen
     
 def main():
+    parser = argparse.ArgumentParser(
+        description="Genera un informe de ventas por mes y categoría."
+    )
+    grupo = parser.add_mutually_exclusive_group(required=True)
+    grupo.add_argument("--mes", help="Mes a procesar en formato AAAA-MM")
+    grupo.add_argument("--todos", action="store_true", help="Procesa todos los meses")
+    args = parser.parse_args()
+    
     errores = []
     resumen = resumir(leer_pedidos(RUTA_PEDIDOS, errores))
     print(f"{'Mes':<8} {'Categoría':<10} {'Uds':>4} {'Total €':>10}")
+    
     for (mes, categoria), datos in resumen.items():
+        if args.mes and mes != args.mes:
+            continue
         euros = datos["total_cents"] / 100
         print(f"{mes:<8} {categoria:<10} {datos['unidades']:>4} {euros:>10.2f}")
     if errores:
