@@ -1,4 +1,5 @@
-from sqlalchemy import CheckConstraint
+from datetime import date
+from sqlalchemy import CheckConstraint, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -15,3 +16,11 @@ class Product(Base):
     category: Mapped[str]
     price_cents: Mapped[int]
     stock: Mapped[int]
+
+class PriceHistory(Base):
+    __tablename__ = "price_history"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    changed_on: Mapped[date]
+    price_cents: Mapped[int]
