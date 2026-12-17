@@ -1,11 +1,14 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from datetime import date
 
-
-from product_model import Base, Product
+from product_model import Base, Product, PriceHistory
 
 engine = create_engine("sqlite:///:memory:", echo=False)
+@event.listens_for(engine, "connect")
+def activar_claves_ajenas(conexion, _):
+    conexion.execute("PRAGMA foreign_keys=ON")
 Base.metadata.create_all(engine)
 
 session = Session(engine)
@@ -30,3 +33,12 @@ try:
 except IntegrityError:
     session.rollback()
     print("Venta rechazada, stock:", ipad.stock)
+
+try:
+    historial = PriceHistory(product_id=99, changed_on=date.today(), price_cents=39900, )
+    session.add(historial)
+    session.commit()
+    print("PriceHistory id:", historial.id)
+except IntegrityError:
+    session.rollback()
+    print("No existe este producto:", historial.product_id)
