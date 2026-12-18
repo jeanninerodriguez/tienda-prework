@@ -1,5 +1,6 @@
-from sqlalchemy import CheckConstraint
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from datetime import date
+from sqlalchemy import CheckConstraint, ForeignKey
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -8,10 +9,23 @@ class Base(DeclarativeBase):
 
 class Product(Base):
     __tablename__ = "products"
-    __table_args__ = (CheckConstraint("stock >= 0"),)
+    __table_args__ = (CheckConstraint("stock >= 0"), CheckConstraint("price_cents > 0"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
     category: Mapped[str]
     price_cents: Mapped[int]
     stock: Mapped[int]
+    price_history: Mapped[list["PriceHistory"]] = relationship(back_populates="product", cascade="all, delete-orphan", order_by="PriceHistory.changed_on" , )
+
+
+
+class PriceHistory(Base):
+    __tablename__ = "price_history"
+    __table_args__ = (CheckConstraint("price_cents > 0"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    changed_on: Mapped[date]
+    price_cents: Mapped[int]
+    product: Mapped["Product"] = relationship(back_populates="price_history")
