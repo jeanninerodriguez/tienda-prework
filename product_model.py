@@ -1,6 +1,6 @@
 from datetime import date
 from sqlalchemy import CheckConstraint, ForeignKey
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
 class Base(DeclarativeBase):
@@ -16,6 +16,9 @@ class Product(Base):
     category: Mapped[str]
     price_cents: Mapped[int]
     stock: Mapped[int]
+    price_history: Mapped[list["PriceHistory"]] = relationship(back_populates="product")
+
+
 
 class PriceHistory(Base):
     __tablename__ = "price_history"
@@ -24,3 +27,4 @@ class PriceHistory(Base):
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     changed_on: Mapped[date]
     price_cents: Mapped[int]
+    product: Mapped["Product"] = relationship(back_populates="price_history")

@@ -42,3 +42,20 @@ try:
 except IntegrityError:
     session.rollback()
     print("No existe este producto:", historial.product_id)
+
+
+enero = PriceHistory(product_id=ipad.id, changed_on=date(2026, 1, 1), price_cents=44900, )
+febrero = PriceHistory(product_id=ipad.id, changed_on=date(2026, 2, 1), price_cents=39900, )
+session.add_all([enero, febrero])
+session.commit()
+
+for cambio in ipad.price_history:
+    print(cambio.changed_on, cambio.price_cents / 100)
+
+
+print("Mouse:", mouse.price_history)
+
+for cambio in mouse.price_history:
+    print("Cambio del mouse:", cambio.price_cents)
+
+print("Fin")
