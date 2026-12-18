@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from datetime import date
 
+from product_service import change_price, ProductNotFoundError
 from product_model import Base, Product, PriceHistory
 
 engine = create_engine("sqlite:///:memory:", echo=False)
@@ -59,3 +60,22 @@ for cambio in mouse.price_history:
     print("Cambio del mouse:", cambio.price_cents)
 
 print("Fin")
+
+resultado = change_price(session, ipad.id, 37900)
+print("Registrado:", resultado.price_cents)
+print("Precio actual:", ipad.price_cents)
+print("Cambios del iPad:", len(ipad.price_history))
+
+
+resultado_igual = change_price(session, ipad.id, 37900)
+print("Mismo precio -> retorno:", resultado_igual, "| cambios:", len(ipad.price_history))
+
+try:
+    change_price(session, ipad.id, -500)
+except ValueError as error:
+    print("Rechazado:", error)
+
+try:
+    change_price(session, 99, 29900)
+except ProductNotFoundError as error:
+    print("No encontrado:", error)
