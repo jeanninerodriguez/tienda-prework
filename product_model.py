@@ -9,7 +9,7 @@ class Base(DeclarativeBase):
 
 class Product(Base):
     __tablename__ = "products"
-    __table_args__ = (CheckConstraint("stock >= 0"),)
+    __table_args__ = (CheckConstraint("stock >= 0"), CheckConstraint("price_cents > 0"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
@@ -22,6 +22,7 @@ class Product(Base):
 
 class PriceHistory(Base):
     __tablename__ = "price_history"
+    __table_args__ = (CheckConstraint("price_cents > 0"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
