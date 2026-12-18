@@ -16,7 +16,7 @@ class Product(Base):
     category: Mapped[str]
     price_cents: Mapped[int]
     stock: Mapped[int]
-    price_history: Mapped[list["PriceHistory"]] = relationship(back_populates="product")
+    price_history: Mapped[list["PriceHistory"]] = relationship(back_populates="product", cascade="all, delete-orphan", order_by="PriceHistory.changed_on" , )
 
 
 

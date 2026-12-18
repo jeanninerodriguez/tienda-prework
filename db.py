@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from datetime import date
@@ -79,3 +79,20 @@ try:
     change_price(session, 99, 29900)
 except ProductNotFoundError as error:
     print("No encontrado:", error)
+
+cambio_marzo = change_price(session, ipad.id, 39900, changed_on=date(2026, 3, 1),)
+print("Marzo -> fecha:", cambio_marzo.changed_on, "| precio:", cambio_marzo.price_cents)
+
+for cambio in ipad.price_history:
+    print(cambio.changed_on, cambio.price_cents)
+
+try:
+    session.delete(ipad)
+    session.commit()
+    print("iPad borrado")
+except IntegrityError as error:
+    session.rollback()
+    print("No se pudo borrar:", error.orig)
+
+filas = session.scalars(select(PriceHistory)).all()
+print("Filas en el histórico:", len(filas))
