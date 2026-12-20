@@ -16,8 +16,11 @@ class Product(Base):
     category: Mapped[str]
     price_cents: Mapped[int]
     stock: Mapped[int]
-    price_history: Mapped[list["PriceHistory"]] = relationship(back_populates="product", cascade="all, delete-orphan", order_by="PriceHistory.changed_on" , )
-
+    price_history: Mapped[list["PriceHistory"]] = relationship(
+        back_populates="product",
+        cascade="all, delete-orphan",
+        order_by="PriceHistory.changed_on",
+    )
 
 
 class PriceHistory(Base):
@@ -25,7 +28,7 @@ class PriceHistory(Base):
     __table_args__ = (CheckConstraint("price_cents > 0"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), index=True)
     changed_on: Mapped[date]
     price_cents: Mapped[int]
     product: Mapped["Product"] = relationship(back_populates="price_history")
