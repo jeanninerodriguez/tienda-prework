@@ -1,4 +1,4 @@
-from modelos import Producto
+from legacy.modelos import Producto
 
 camiseta = Producto("Camiseta básica", 1599, 0)
 pantalon = Producto("Pantalon básica", 2098, 1)

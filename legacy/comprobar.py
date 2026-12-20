@@ -1,4 +1,4 @@
-from modelos import Producto
+from legacy.modelos import Producto
 
 try:
     Producto("Camiseta básica", 0, 30, 350)

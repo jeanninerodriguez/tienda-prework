@@ -1,6 +1,6 @@
 import pytest
-from modelos import Producto, StockInsuficiente
-from orders import place_order         # todavía no existe: este será el rojo
+from legacy.modelos import Producto, StockInsuficiente
+from legacy.orders import place_order         # todavía no existe: este será el rojo
 
 
 @pytest.fixture

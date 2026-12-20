@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from datetime import date
 
-from product_service import change_price, ProductNotFoundError
-from product_model import Base, Product, PriceHistory
+from app.product_service import change_price, ProductNotFoundError
+from app.product_model import Base, Product, PriceHistory
 
 engine = create_engine("sqlite:///:memory:", echo=False)
 @event.listens_for(engine, "connect")

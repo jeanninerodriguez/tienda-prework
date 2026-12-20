@@ -1,7 +1,7 @@
 from datetime import date
 from sqlalchemy.orm import Session
-from product_model import PriceHistory, Product
-from validaciones import es_precio_valido
+from app.product_model import PriceHistory, Product
+from app.validaciones import es_precio_valido
 
 
 class ProductNotFoundError(Exception):

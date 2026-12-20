@@ -9,6 +9,17 @@ Proyecto de práctica del prework del Máster de Product Engineering & IA de Evo
 - Cálculo del estado del catálogo según el stock de cada producto.
 - Tests con pytest: fixtures, `parametrize` y desarrollo guiado por tests (TDD).
 
+## Estructura
+```
+app/       Código actual: modelos SQLAlchemy y servicios
+alembic/   Migraciones de la base de datos
+legacy/    Primeras versiones en Python puro, sin base de datos
+tests/     Tests con pytest
+scripts/   Informe de ventas por línea de comandos
+```
+
+Crear la base de datos: `alembic upgrade head`
+
 ## Cómo ejecutar los tests
 Requisitos: Python 3 y PowerShell (Windows).
 
@@ -20,5 +31,5 @@ pytest -v
 ```
 
 ## Estado
-- Hecho: modelo `Producto`, validaciones y tests en verde.
-- Siguiente: `place_order` (todo o nada) en una rama con su propio PR; después, pedidos con transacciones y Docker.
+- Hecho: modelos `Product` y `PriceHistory` con SQLAlchemy, servicio de cambio de precio, migraciones con Alembic y pedidos de todo o nada.
+- Siguiente: Docker con PostgreSQL y API del catálogo.
