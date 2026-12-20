@@ -1,6 +1,6 @@
 import pytest
-from modelos import Producto
-from catalogo import calcular_estado
+from legacy.modelos import Producto
+from legacy.catalogo import calcular_estado
 
 
 @pytest.fixture

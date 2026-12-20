@@ -1,4 +1,4 @@
-import validaciones
+from app import validaciones
 
 class StockInsuficiente(Exception):
     pass

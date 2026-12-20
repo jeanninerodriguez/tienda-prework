@@ -1,5 +1,5 @@
 import pytest
-from modelos import Producto, StockInsuficiente
+from legacy.modelos import Producto, StockInsuficiente
 
 
 def test_stock_decimal_lanza_error():

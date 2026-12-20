@@ -1,5 +1,5 @@
-from modelos import StockInsuficiente
-import validaciones
+from legacy.modelos import StockInsuficiente
+from app import validaciones
 
 
 def place_order(lineas):
