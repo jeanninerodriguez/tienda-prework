@@ -15,9 +15,6 @@ if engine.dialect.name == "sqlite":
     def activar_claves_ajenas(conexion, _):
         conexion.execute("PRAGMA foreign_keys=ON")
 
-
-def activar_claves_ajenas(conexion, _):
-    conexion.execute("PRAGMA foreign_keys=ON")
 Base.metadata.create_all(engine)
 
 session = Session(engine)
