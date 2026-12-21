@@ -1,3 +1,4 @@
+import os
 from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
@@ -6,10 +7,14 @@ from datetime import date
 from app.product_service import change_price, ProductNotFoundError
 from app.product_model import Base, Product, PriceHistory
 
-engine = create_engine("sqlite:///:memory:", echo=False)
-@event.listens_for(engine, "connect")
-def activar_claves_ajenas(conexion, _):
-    conexion.execute("PRAGMA foreign_keys=ON")
+database_url = os.environ.get("DATABASE_URL", "sqlite:///:memory:")
+engine = create_engine(database_url, echo=False)
+
+if engine.dialect.name == "sqlite":
+    @event.listens_for(engine, "connect")
+    def activar_claves_ajenas(conexion, _):
+        conexion.execute("PRAGMA foreign_keys=ON")
+
 Base.metadata.create_all(engine)
 
 session = Session(engine)
