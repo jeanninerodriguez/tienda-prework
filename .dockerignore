@@ -1,0 +1,25 @@
+# Entornos y cachés locales
+.venv/
+**/__pycache__/
+.pytest_cache/
+
+# Control de versiones y metadatos del repo
+.git/
+.gitignore
+.dockerignore
+README.md
+pytest.ini
+
+# Secretos y datos locales / SQLite
+.env
+.env.example
+**/*.db
+datos/
+logs/
+
+
+# Código que no necesita la imagen de ejecución de app.db
+legacy/
+tests/
+scripts/
+practice/
