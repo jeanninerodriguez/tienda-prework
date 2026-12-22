@@ -1,3 +1,4 @@
+import logging
 import os
 from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
@@ -6,6 +7,9 @@ from datetime import date
 
 from app.product_service import change_price, ProductNotFoundError
 from app.product_model import Base, Product, PriceHistory
+
+log_level = os.environ.get("LOG_LEVEL", "INFO").strip().upper()
+logging.basicConfig(level=log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s", )
 
 database_url = os.environ.get("DATABASE_URL", "sqlite:///:memory:")
 engine = create_engine(database_url, echo=False)
