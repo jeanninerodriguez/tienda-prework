@@ -57,3 +57,10 @@ def change_price(session, product_id, new_price_cents, changed_on=None):
 
 def list_products(session):
     return session.scalars(select(Product).order_by(Product.id)).all()
+
+
+def get_product(session, product_id):
+    product = session.get(Product, product_id)
+    if product is None:
+        raise ProductNotFoundError(f"No existe un producto con id={product_id}")
+    return product
