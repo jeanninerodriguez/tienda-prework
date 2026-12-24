@@ -23,4 +23,4 @@ COPY --chown=tienda:tienda alembic.ini ./
 
 USER tienda
 
-CMD ["python", "-m", "app.db"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]

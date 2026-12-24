@@ -1,0 +1,26 @@
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy.orm import Session
+
+from app.db import get_session
+from app.product_service import list_products, get_product, ProductNotFoundError
+
+app = FastAPI(title="Tienda API")
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/products")
+def get_products(session: Session = Depends(get_session)):
+    return list_products(session)
+
+
+@app.get("/products/{product_id}")
+def read_product(product_id: int, session: Session = Depends(get_session)):
+    try:
+        return get_product(session, product_id)
+    except ProductNotFoundError:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
