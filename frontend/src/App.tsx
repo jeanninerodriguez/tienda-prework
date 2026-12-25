@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react"
+import ProductCard from "./ProductCard"
+
+type Product = {
+  id: number
+  name: string
+  category: string
+  price_cents: number
+  stock: number
+}
+
+function App() {
+  const [unidades, setUnidades] = useState(0)
+  const [catalogo, setCatalogo] = useState<Product[]>([])
+
+  useEffect(() => {
+    fetch("http://localhost:8001/products")
+      .then((respuesta) => respuesta.json())
+      .then((lista) => setCatalogo(lista))
+  }, [])
+
+  function agregar() {
+    setUnidades((prev) => prev + 1)
+  }
+
+  function quitar() {
+    setUnidades((prev) => Math.max(0, prev - 1))
+  }
+
+  return (
+    <div>
+      <p>Unidades en el carrito: {unidades}</p>
+      <button onClick={agregar}>Agregar</button>
+      <button onClick={quitar}>Quitar</button>
+      {catalogo.map((articulo) => (
+        <ProductCard
+          key={articulo.id}
+          name={articulo.name}
+          price_cents={articulo.price_cents}
+          stock={articulo.stock}
+        />
+      ))}
+    </div>
+  )
+}
+
+export default App

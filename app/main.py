@@ -1,3 +1,5 @@
+import os
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
@@ -5,6 +7,14 @@ from app.db import get_session
 from app.product_service import list_products, get_product, ProductNotFoundError
 
 app = FastAPI(title="Tienda API")
+
+CORS_ORIGIN = os.getenv("CORS_ORIGIN", "http://localhost:5173")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[CORS_ORIGIN],
+    allow_methods=["GET"],
+)
 
 
 @app.get("/health")
@@ -23,4 +33,3 @@ def read_product(product_id: int, session: Session = Depends(get_session)):
         return get_product(session, product_id)
     except ProductNotFoundError:
         raise HTTPException(status_code=404, detail="Product not found")
-    
