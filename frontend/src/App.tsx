@@ -9,14 +9,20 @@ type Product = {
   stock: number
 }
 
+type EstadoCatalogo =
+  | { fase: "cargando" }
+  | { fase: "error"; mensaje: string }
+  | { fase: "listo"; datos: Product[] }
+
 function App() {
   const [unidades, setUnidades] = useState(0)
-  const [catalogo, setCatalogo] = useState<Product[]>([])
+  const [carga, setCarga] = useState<EstadoCatalogo>({ fase: "cargando" })
 
   useEffect(() => {
     fetch("http://localhost:8001/products")
       .then((respuesta) => respuesta.json())
-      .then((lista) => setCatalogo(lista))
+      .then((lista) => setCarga({ fase: "listo", datos: lista }))
+      .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
   }, [])
 
   function agregar() {
@@ -30,16 +36,20 @@ function App() {
   return (
     <div>
       <p>Unidades en el carrito: {unidades}</p>
-      <button onClick={agregar}>Agregar</button>
-      <button onClick={quitar}>Quitar</button>
-      {catalogo.map((articulo) => (
-        <ProductCard
-          key={articulo.id}
-          name={articulo.name}
-          price_cents={articulo.price_cents}
-          stock={articulo.stock}
-        />
-      ))}
+      <button type="button" onClick={agregar}>Agregar</button>
+      <button type="button" onClick={quitar}>Quitar</button>
+
+      {carga.fase === "cargando" && <p>Cargando productos...</p>}
+      {carga.fase === "error" && <p>{carga.mensaje}</p>}
+      {carga.fase === "listo" &&
+        carga.datos.map((articulo) => (
+          <ProductCard
+            key={articulo.id}
+            name={articulo.name}
+            price_cents={articulo.price_cents}
+            stock={articulo.stock}
+          />
+        ))}
     </div>
   )
 }
