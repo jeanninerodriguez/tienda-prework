@@ -1,3 +1,4 @@
+import "./App.css"
 import { useEffect, useState } from "react"
 import ProductCard from "./ProductCard"
 import { listProducts, type Product } from "./api"
@@ -33,15 +34,18 @@ function App() {
 
       {carga.fase === "cargando" && <p>Cargando productos...</p>}
       {carga.fase === "error" && <p>{carga.mensaje}</p>}
-      {carga.fase === "listo" &&
-        carga.datos.map((articulo) => (
-          <ProductCard
+      {carga.fase === "listo" && (
+        <div className="catalogo">
+          {carga.datos.map((articulo) => (
+            <ProductCard
             key={articulo.id}
             name={articulo.name}
             price_cents={articulo.price_cents}
             stock={articulo.stock}
           />
         ))}
+        </div>
+      )}
     </div>
   )
 }
