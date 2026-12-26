@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react"
 import ProductCard from "./ProductCard"
-
-type Product = {
-  id: number
-  name: string
-  category: string
-  price_cents: number
-  stock: number
-}
+import { listProducts, type Product } from "./api"
 
 type EstadoCatalogo =
   | { fase: "cargando" }
@@ -19,13 +12,7 @@ function App() {
   const [carga, setCarga] = useState<EstadoCatalogo>({ fase: "cargando" })
 
   useEffect(() => {
-    fetch("http://localhost:8001/products")
-      .then((respuesta) => {
-        if (!respuesta.ok) {
-          throw new Error("La API respondió con un error")
-         }
-        return respuesta.json()
-      })
+    listProducts()
       .then((lista) => setCarga({ fase: "listo", datos: lista }))
       .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
   }, [])
@@ -40,7 +27,7 @@ function App() {
 
   return (
     <div>
-      <p>Unidades en el carrito: {unidades}</p>
+      <p>Productos en el carrito: {unidades}</p>
       <button type="button" onClick={agregar}>Agregar</button>
       <button type="button" onClick={quitar}>Quitar</button>
 
