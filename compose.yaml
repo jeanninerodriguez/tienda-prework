@@ -30,8 +30,11 @@ services:
       DATABASE_URL: postgresql+psycopg://tienda:${DB_PASSWORD}@db:5432/tienda
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       CORS_ORIGIN: http://localhost:5173
+      IMAGES_DIR: /app/images
     ports:
       - "127.0.0.1:8001:8000"
+    volumes:
+      - ./data/images:/app/images:ro
     logging:
       driver: json-file
       options:
