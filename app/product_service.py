@@ -1,8 +1,8 @@
 from datetime import date
 import logging
 from sqlalchemy import select
-from sqlalchemy.orm import Session
-from app.product_model import PriceHistory, Product, Category
+from sqlalchemy.orm import Session, joinedload
+from app.product_model import Category, PriceHistory, Product
 from app.validaciones import es_precio_valido
 
 log = logging.getLogger(__name__)
@@ -55,16 +55,27 @@ def change_price(session, product_id, new_price_cents, changed_on=None):
     return history_entry
 
 
-def list_products(session):
-    return session.scalars(select(Product).order_by(Product.id)).all()
+def list_products(session: Session):
+    return session.scalars(
+        select(Product)
+        .options(joinedload(Product.category))
+        .order_by(Product.id)
+    ).all()
 
 
-def list_categories(session):
-    return session.scalars(select(Category).order_by(Category.name)).all()
+def list_categories(session: Session):
+    return session.scalars(
+        select(Category)
+        .order_by(Category.name)
+    ).all()
 
 
-def get_product(session, product_id):
-    product = session.get(Product, product_id)
+def get_product(session: Session, product_id: int):
+    product = session.get(
+        Product,
+        product_id,
+        options=[joinedload(Product.category)],
+    )
     if product is None:
         raise ProductNotFoundError(f"No existe un producto con id={product_id}")
     return product
