@@ -14,6 +14,7 @@ class Product(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
     category: Mapped[str]
+    category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id"), index=True)
     price_cents: Mapped[int]
     stock: Mapped[int]
     image_url: Mapped[str | None] = mapped_column(default=None)
@@ -22,6 +23,13 @@ class Product(Base):
         cascade="all, delete-orphan",
         order_by="PriceHistory.changed_on",
     )
+
+
+class Category(Base):
+    __tablename__ = "categories"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True, nullable=False)
 
 
 class PriceHistory(Base):
