@@ -9,8 +9,20 @@ with Session(engine) as session:
         print("Ya hay productos, no se agrega nada")
     else:
         session.add_all([
-            Product(name="iPad", category="tablets", price_cents=44900, stock=1),
-            Product(name="Mouse", category="perifericos", price_cents=2499, stock=0),
+            Product(
+                name="iPad",
+                category="tablets",
+                price_cents=44900,
+                stock=1,
+                image_url="/images/product-1.jpg",
+            ),
+            Product(
+                name="Mouse",
+                category="perifericos",
+                price_cents=2499,
+                stock=0,
+                image_url="/images/product-2.jpg",
+            ),
         ])
         session.commit()
         print("Productos agregados")
