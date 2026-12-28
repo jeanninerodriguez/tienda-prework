@@ -1,8 +1,10 @@
 import os
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
+from app.config import IMAGES_DIR
 from app.db import get_session
 from app.product_service import list_products, get_product, ProductNotFoundError
 
@@ -15,6 +17,8 @@ app.add_middleware(
     allow_origins=[CORS_ORIGIN],
     allow_methods=["GET"],
 )
+
+app.mount("/images", StaticFiles(directory=IMAGES_DIR), name="images")
 
 
 @app.get("/health")

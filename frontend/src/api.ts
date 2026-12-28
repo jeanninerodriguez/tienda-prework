@@ -6,13 +6,17 @@ export type Product = {
   category: string
   price_cents: number
   stock: number
+  image_url: string | null
 }
 
-export function listProducts(): Promise<Product[]> {
-  return fetch(`${API_URL}/products`).then((respuesta) => {
-    if (!respuesta.ok) {
-      throw new Error("La API respondió con un error")
-    }
-    return respuesta.json()
-  })
+export function buildImageUrl(path: string): string {
+  return `${API_URL}${path}`
+}
+
+export async function listProducts(): Promise<Product[]> {
+  const response = await fetch(`${API_URL}/products`)
+  if (!response.ok) {
+    throw new Error("Failed to fetch products")
+  }
+  return response.json()
 }
