@@ -42,6 +42,7 @@ function App() {
             name={articulo.name}
             price_cents={articulo.price_cents}
             stock={articulo.stock}
+            image_url={articulo.image_url}
           />
         ))}
         </div>

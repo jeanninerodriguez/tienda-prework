@@ -1,12 +1,16 @@
+import { buildImageUrl } from "./api"
+
 type Props = {
   name: string
   price_cents: number
   stock: number
+  image_url: string | null;
 }
 
-function ProductCard({ name, price_cents, stock }: Props) {
+function ProductCard({ name, price_cents, stock, image_url }: Props) {
   return (
     <div className="tarjeta">
+      {image_url && <img className="foto" src={buildImageUrl(image_url)} alt={name} />}
       <h3>{name}</h3>
       <p>{price_cents / 100} €</p>
       <p>{stock === 0 ? "Agotado" : `Stock: ${stock}`}</p>
