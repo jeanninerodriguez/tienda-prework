@@ -13,15 +13,24 @@ class Product(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
-    category: Mapped[str]
+    category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"), index=True)
     price_cents: Mapped[int]
     stock: Mapped[int]
     image_url: Mapped[str | None] = mapped_column(default=None)
+    category: Mapped["Category"] = relationship(back_populates="products")
     price_history: Mapped[list["PriceHistory"]] = relationship(
         back_populates="product",
         cascade="all, delete-orphan",
         order_by="PriceHistory.changed_on",
     )
+
+
+class Category(Base):
+    __tablename__ = "categories"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(unique=True, nullable=False)
+    products: Mapped[list["Product"]] = relationship(back_populates="category")
 
 
 class PriceHistory(Base):

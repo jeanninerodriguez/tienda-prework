@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 
-from app.product_model import Base, PriceHistory, Product
+from app.product_model import Base, PriceHistory, Product, Category
 from app.product_service import change_price
 
 
@@ -17,14 +17,16 @@ def session():
 
 @pytest.fixture
 def ipad(session):
+    tablets = Category(name="tablets")
     product = Product(
         name="iPad",
-        category="tablets",
+        category=tablets,
         price_cents=44900,
         stock=10,
     )
     session.add(product)
     session.commit()
+    session.refresh(product)
     return product
 
 
@@ -35,6 +37,7 @@ def test_change_price_crea_una_fila_en_historico(session, ipad):
         select(func.count()).where(PriceHistory.product_id == ipad.id)
     )
     assert count == 1
+
 
 def test_change_price_mismo_precio_no_crea_fila_en_historico(session, ipad):
     change_price(session, ipad.id, ipad.price_cents)

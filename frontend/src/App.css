@@ -35,3 +35,30 @@
   object-fit: cover;
   border-radius: 8px;
 }
+
+.filtros {
+  display: flex;
+  gap: 8px;
+  padding: 24px 24px 0;
+}
+
+.filtros button {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.filtros button:hover {
+  border-color: var(--accent);
+}
+
+.filtros .activo {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}

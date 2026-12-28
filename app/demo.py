@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from datetime import date
 
 from app.product_service import change_price, ProductNotFoundError
-from app.product_model import Base, Product, PriceHistory
+from app.product_model import Base, Category, Product, PriceHistory
 
 log_level = os.environ.get("LOG_LEVEL", "INFO").strip().upper()
 logging.basicConfig(level=log_level, format="%(asctime)s %(levelname)s %(name)s %(message)s", )
@@ -23,8 +23,11 @@ Base.metadata.create_all(engine)
 
 session = Session(engine)
 
-ipad = Product(name="iPad", category="tablets", price_cents=44900, stock=1)
-mouse = Product(name="Mouse", category="perifericos", price_cents=2499, stock=0)
+tablets = Category(name="tablets")
+perifericos = Category(name="perifericos")
+
+ipad = Product(name="iPad", category=tablets, price_cents=44900, stock=1)
+mouse = Product(name="Mouse", category=perifericos, price_cents=2499, stock=0)
 
 session.add_all([ipad, mouse])
 

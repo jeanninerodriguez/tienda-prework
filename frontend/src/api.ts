@@ -1,9 +1,14 @@
 const API_URL = import.meta.env.VITE_API_URL
 
+export interface Category {
+  id: number;
+  name: string;
+}
+
 export type Product = {
   id: number
   name: string
-  category: string
+  category: Category;
   price_cents: number
   stock: number
   image_url: string | null
@@ -17,6 +22,14 @@ export async function listProducts(): Promise<Product[]> {
   const response = await fetch(`${API_URL}/products`)
   if (!response.ok) {
     throw new Error("Failed to fetch products")
+  }
+  return response.json()
+}
+
+export async function listCategories(): Promise<Category[]> {
+  const response = await fetch(`${API_URL}/categories`)
+  if (!response.ok) {
+    throw new Error("Failed to fetch categories")
   }
   return response.json()
 }
