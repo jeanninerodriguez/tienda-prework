@@ -16,6 +16,7 @@ class Product(Base):
     category: Mapped[str]
     price_cents: Mapped[int]
     stock: Mapped[int]
+    image_url: Mapped[str | None] = mapped_column(default=None)
     price_history: Mapped[list["PriceHistory"]] = relationship(
         back_populates="product",
         cascade="all, delete-orphan",
