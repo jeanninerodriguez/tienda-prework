@@ -1,4 +1,5 @@
 import "./App.css"
+import Header from "./Header"
 import { useEffect, useState } from "react"
 import ProductCard from "./ProductCard"
 import { listProducts, type Product } from "./api"
@@ -9,7 +10,7 @@ type EstadoCatalogo =
   | { fase: "listo"; datos: Product[] }
 
 function App() {
-  const [unidades, setUnidades] = useState(0)
+  const [unidades] = useState(0)
   const [carga, setCarga] = useState<EstadoCatalogo>({ fase: "cargando" })
 
   useEffect(() => {
@@ -18,19 +19,9 @@ function App() {
       .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
   }, [])
 
-  function agregar() {
-    setUnidades((prev) => prev + 1)
-  }
-
-  function quitar() {
-    setUnidades((prev) => Math.max(0, prev - 1))
-  }
-
   return (
     <div>
-      <p>Productos en el carrito: {unidades}</p>
-      <button type="button" onClick={agregar}>Agregar</button>
-      <button type="button" onClick={quitar}>Quitar</button>
+      <Header unidades={unidades} />
 
       {carga.fase === "cargando" && <p>Cargando productos...</p>}
       {carga.fase === "error" && <p>{carga.mensaje}</p>}
