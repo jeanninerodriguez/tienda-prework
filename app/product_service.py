@@ -2,7 +2,7 @@ from datetime import date
 import logging
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from app.product_model import PriceHistory, Product
+from app.product_model import PriceHistory, Product, Category
 from app.validaciones import es_precio_valido
 
 log = logging.getLogger(__name__)
@@ -57,6 +57,10 @@ def change_price(session, product_id, new_price_cents, changed_on=None):
 
 def list_products(session):
     return session.scalars(select(Product).order_by(Product.id)).all()
+
+
+def list_categories(session):
+    return session.scalars(select(Category).order_by(Category.name)).all()
 
 
 def get_product(session, product_id):

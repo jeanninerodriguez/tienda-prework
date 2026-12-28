@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import IMAGES_DIR
 from app.db import get_session
-from app.product_service import list_products, get_product, ProductNotFoundError
+from app.product_service import list_categories, list_products, get_product, ProductNotFoundError
 
 app = FastAPI(title="Tienda API")
 
@@ -29,6 +29,11 @@ def health():
 @app.get("/products")
 def get_products(session: Session = Depends(get_session)):
     return list_products(session)
+
+
+@app.get("/categories")
+def get_categories(session: Session = Depends(get_session)):
+    return list_categories(session)
 
 
 @app.get("/products/{product_id}")
