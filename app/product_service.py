@@ -55,7 +55,7 @@ def change_price(session, product_id, new_price_cents, changed_on=None):
     return history_entry
 
 
-def list_products(session: Session, cursor=None, limit=12):
+def list_products(session: Session, cursor=None, limit=12, category_id=None):
     query = (
         select(Product)
         .options(joinedload(Product.category))
@@ -64,11 +64,18 @@ def list_products(session: Session, cursor=None, limit=12):
     )
     if cursor is not None:
         query = query.where(Product.id > cursor)
+    if category_id is not None:
+        query = query.where(Product.category_id == category_id)
     return session.scalars(query).all()
 
 
-def list_products_page(session: Session, cursor=None, limit=12):
-    encontrados = list_products(session, cursor=cursor, limit=limit + 1)
+def list_products_page(session: Session, cursor=None, limit=12, category_id=None):
+    encontrados = list_products(
+        session,
+        cursor=cursor,
+        limit=limit + 1,
+        category_id=category_id,
+    )
     hay_mas = len(encontrados) > limit
     items = encontrados[:limit]
     next_cursor = items[-1].id if hay_mas else None

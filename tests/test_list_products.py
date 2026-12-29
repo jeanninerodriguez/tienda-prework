@@ -38,3 +38,12 @@ def test_ultima_pagina(session, cinco_productos):
     pagina = list_products_page(session, cursor=3, limit=2)
     assert [p.id for p in pagina["items"]] == [4, 5]
     assert pagina["next_cursor"] is None
+
+
+def test_filtra_por_categoria(session, cinco_productos):
+    perifericos = Category(name="perifericos")
+    session.add(Product(name="Mouse", category=perifericos, price_cents=2499, stock=1))
+    session.commit()
+
+    pagina = list_products_page(session, category_id=perifericos.id)
+    assert [p.name for p in pagina["items"]] == ["Mouse"]
