@@ -1,5 +1,5 @@
 from datetime import date
-from sqlalchemy import CheckConstraint, ForeignKey
+from sqlalchemy import CheckConstraint, ForeignKey, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -17,6 +17,7 @@ class Product(Base):
     price_cents: Mapped[int]
     stock: Mapped[int]
     image_url: Mapped[str | None] = mapped_column(default=None)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     category: Mapped["Category"] = relationship(back_populates="products")
     price_history: Mapped[list["PriceHistory"]] = relationship(
         back_populates="product",
