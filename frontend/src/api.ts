@@ -12,6 +12,7 @@ export type Product = {
   price_cents: number
   stock: number
   image_url: string | null
+  description: string | null;
 }
 
 export function buildImageUrl(path: string): string {

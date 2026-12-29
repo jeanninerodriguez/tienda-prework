@@ -17,6 +17,8 @@ with Session(engine) as session:
                 price_cents=44900,
                 stock=1,
                 image_url="/images/product-1.jpg",
+                description="Tablet ligera con pantalla de alta resolución, ideal para leer, tomar notas y trabajar en movilidad.",
+
             ),
             Product(
                 name="Mouse",
@@ -24,6 +26,8 @@ with Session(engine) as session:
                 price_cents=2499,
                 stock=0,
                 image_url="/images/product-2.jpg",
+                description="Ratón inalámbrico ergonómico de precisión silenciosa, pensado para jornadas largas frente al ordenador.",
+
             ),
         ])
         session.commit()
