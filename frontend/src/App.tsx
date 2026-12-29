@@ -2,6 +2,7 @@ import "./App.css"
 import Header from "./Header"
 import { useEffect, useState } from "react"
 import ProductCard from "./ProductCard"
+import ProductModal from "./ProductModal"
 import { listCategories, listProducts, type Category, type Product } from "./api"
 
 type EstadoCatalogo =
@@ -14,6 +15,7 @@ function App() {
   const [carga, setCarga] = useState<EstadoCatalogo>({ fase: "cargando" })
   const [opciones, setOpciones] = useState<Category[]>([])
   const [elegida, setElegida] = useState<number | null>(null)
+  const [abierto, setAbierto] = useState<Product | null>(null)
 
   useEffect(() => {
     listProducts()
@@ -62,10 +64,13 @@ function App() {
                 price_cents={articulo.price_cents}
                 stock={articulo.stock}
                 image_url={articulo.image_url}
+                onOpen={() => setAbierto(articulo)}
               />
             ))}
         </div>
       )}
+
+      {abierto && <ProductModal product={abierto} onClose={() => setAbierto(null)} />}
     </div>
   )
 }
