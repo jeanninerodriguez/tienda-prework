@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import select
 
-from app.cart_service import create_cart, set_cart_item
+from app.cart_service import cart_summary, create_cart, set_cart_item
 from app.product_model import CartItem, Category, Product
 
 
@@ -44,3 +44,24 @@ def test_new_quantity_replaces_the_old_one(session, mouse):
 
     line = session.scalars(select(CartItem)).one()
     assert line.quantity == 3
+
+
+def test_empty_cart_total_is_zero(session):
+    cart = create_cart(session)
+
+    summary = cart_summary(session, cart.token)
+
+    assert summary["items"] == []
+    assert summary["total_cents"] == 0
+
+
+def test_summary_uses_the_current_product_price(session, mouse):
+    cart = create_cart(session)
+    set_cart_item(session, cart.token, mouse.id, 2)
+    mouse.price_cents = 2500
+    session.commit()
+
+    summary = cart_summary(session, cart.token)
+
+    assert summary["items"][0]["subtotal_cents"] == 5000
+    assert summary["total_cents"] == 5000
