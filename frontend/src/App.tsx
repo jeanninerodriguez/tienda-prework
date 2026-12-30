@@ -17,6 +17,7 @@ function App() {
   const [elegida, setElegida] = useState<number | null>(null)
   const [siguiente, setSiguiente] = useState<number | null>(null)
   const [abierto, setAbierto] = useState<Product | null>(null)
+  const vigente = useRef<number | null>(null)
   const centinela = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -25,18 +26,23 @@ function App() {
       .catch(() => setOpciones([]))
   }, [])
 
-  useEffect(() => {
+useEffect(() => {
     listProducts(elegida, null)
       .then((pagina) => {
+        if (vigente.current !== elegida) return
         setCarga({ fase: "listo", datos: pagina.items })
         setSiguiente(pagina.next_cursor)
       })
-      .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
+      .catch(() => {
+        if (vigente.current !== elegida) return
+        setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" })
+      })
   }, [elegida])
 
   function cargarMas() {
     listProducts(elegida, siguiente)
       .then((pagina) => {
+        if (vigente.current !== elegida) return
         setCarga((antes) =>
           antes.fase === "listo"
             ? { fase: "listo", datos: [...antes.datos, ...pagina.items] }
@@ -44,7 +50,10 @@ function App() {
         )
         setSiguiente(pagina.next_cursor)
       })
-      .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
+      .catch(() => {
+        if (vigente.current !== elegida) return
+        setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" })
+      })
   }
 
   useEffect(() => {
@@ -63,6 +72,7 @@ function App() {
   }, [siguiente])
 
   function elegir(id: number | null) {
+    vigente.current = id
     setElegida(id)
     setSiguiente(null)
   }
