@@ -1,12 +1,12 @@
 import os
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from app.config import IMAGES_DIR
 from app.db import get_session
-from app.product_service import list_categories, list_products, get_product, ProductNotFoundError
+from app.product_service import list_categories, list_products_page, get_product, ProductNotFoundError
 
 app = FastAPI(title="Tienda API")
 
@@ -27,8 +27,18 @@ def health():
 
 
 @app.get("/products")
-def get_products(session: Session = Depends(get_session)):
-    return list_products(session)
+def get_products(
+    cursor: int | None = None,
+    limit: int = Query(default=12, ge=1, le=100),
+    category_id: int | None = None,
+    session: Session = Depends(get_session),
+):
+    return list_products_page(
+        session,
+        cursor=cursor,
+        limit=limit,
+        category_id=category_id,
+    )
 
 
 @app.get("/categories")

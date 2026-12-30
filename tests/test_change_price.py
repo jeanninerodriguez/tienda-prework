@@ -1,18 +1,8 @@
 import pytest
-from sqlalchemy import create_engine, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, select
 
-from app.product_model import Base, PriceHistory, Product, Category
+from app.product_model import PriceHistory, Product, Category
 from app.product_service import change_price
-
-
-@pytest.fixture
-def session():
-    engine = create_engine("sqlite:///:memory:")
-    Base.metadata.create_all(engine)
-
-    with Session(engine) as db_session:
-        yield db_session
 
 
 @pytest.fixture

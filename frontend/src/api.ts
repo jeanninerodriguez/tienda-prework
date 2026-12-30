@@ -15,12 +15,24 @@ export type Product = {
   description: string | null;
 }
 
+export type ProductPage = {
+  items: Product[]
+  next_cursor: number | null
+}
+
 export function buildImageUrl(path: string): string {
   return `${API_URL}${path}`
 }
 
-export async function listProducts(): Promise<Product[]> {
-  const response = await fetch(`${API_URL}/products`)
+export async function listProducts(
+  categoryId: number | null,
+  cursor: number | null,
+): Promise<ProductPage> {
+  const params = new URLSearchParams()
+  if (categoryId !== null) params.set("category_id", String(categoryId))
+  if (cursor !== null) params.set("cursor", String(cursor))
+
+  const response = await fetch(`${API_URL}/products?${params}`)
   if (!response.ok) {
     throw new Error("Failed to fetch products")
   }
