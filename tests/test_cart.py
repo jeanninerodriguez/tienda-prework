@@ -1,8 +1,15 @@
 import pytest
 from sqlalchemy import select
 
-from app.cart_service import cart_summary, create_cart, set_cart_item
+from app.cart_service import (
+    CartNotFoundError,
+    cart_summary,
+    create_cart,
+    remove_cart_item,
+    set_cart_item,
+)
 from app.product_model import CartItem, Category, Product
+from app.product_service import ProductNotFoundError
 
 
 @pytest.fixture
@@ -65,3 +72,33 @@ def test_summary_uses_the_current_product_price(session, mouse):
 
     assert summary["items"][0]["subtotal_cents"] == 5000
     assert summary["total_cents"] == 5000
+
+
+@pytest.mark.parametrize("quantity", [0, -1])
+def test_invalid_quantity_is_rejected(session, mouse, quantity):
+    cart = create_cart(session)
+
+    with pytest.raises(ValueError):
+        set_cart_item(session, cart.token, mouse.id, quantity)
+
+
+def test_unknown_product_is_rejected(session):
+    cart = create_cart(session)
+
+    with pytest.raises(ProductNotFoundError):
+        set_cart_item(session, cart.token, 999, 1)
+
+
+def test_unknown_cart_is_rejected(session, mouse):
+    with pytest.raises(CartNotFoundError):
+        set_cart_item(session, "no-existe", mouse.id, 1)
+
+
+def test_removing_twice_leaves_the_cart_empty(session, mouse):
+    cart = create_cart(session)
+    set_cart_item(session, cart.token, mouse.id, 1)
+
+    remove_cart_item(session, cart.token, mouse.id)
+    remove_cart_item(session, cart.token, mouse.id)
+
+    assert cart_summary(session, cart.token)["items"] == []

@@ -4,6 +4,19 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.product_model import Cart, CartItem
+from app.product_service import get_product
+from app.validaciones import es_cantidad_valida
+
+
+class CartNotFoundError(Exception):
+    """Se lanza cuando no existe un carrito con el token indicado."""
+
+
+def get_cart(session: Session, token: str):
+    cart = session.get(Cart, token)
+    if cart is None:
+        raise CartNotFoundError("No existe un carrito con ese token")
+    return cart
 
 
 def create_cart(session: Session):
@@ -14,6 +27,11 @@ def create_cart(session: Session):
 
 
 def set_cart_item(session: Session, token: str, product_id: int, quantity: int):
+    if not es_cantidad_valida(quantity):
+        raise ValueError(f"Cantidad no válida: {quantity}")
+    get_cart(session, token)
+    get_product(session, product_id)
+
     line = session.get(CartItem, (token, product_id))
     if line is None:
         line = CartItem(cart_token=token, product_id=product_id, quantity=quantity)
@@ -25,6 +43,7 @@ def set_cart_item(session: Session, token: str, product_id: int, quantity: int):
 
 
 def cart_summary(session: Session, token: str):
+    get_cart(session, token)
     lines = session.scalars(
         select(CartItem)
         .options(joinedload(CartItem.product))
@@ -48,3 +67,11 @@ def cart_summary(session: Session, token: str):
         total_cents += subtotal_cents
 
     return {"token": token, "items": items, "total_cents": total_cents}
+
+
+def remove_cart_item(session: Session, token: str, product_id: int):
+    get_cart(session, token)
+    line = session.get(CartItem, (token, product_id))
+    if line is not None:
+        session.delete(line)
+        session.commit()
