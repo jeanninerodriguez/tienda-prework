@@ -1,8 +1,7 @@
 import pytest
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
-from app.product_model import Base, PriceHistory, Product, Category
+from app.product_model import PriceHistory, Product, Category
 from app.product_service import change_price
 
 

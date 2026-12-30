@@ -1,6 +1,6 @@
 import "./App.css"
 import Header from "./Header"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import ProductCard from "./ProductCard"
 import ProductModal from "./ProductModal"
 import { listCategories, listProducts, type Category, type Product } from "./api"
@@ -15,17 +15,57 @@ function App() {
   const [carga, setCarga] = useState<EstadoCatalogo>({ fase: "cargando" })
   const [opciones, setOpciones] = useState<Category[]>([])
   const [elegida, setElegida] = useState<number | null>(null)
+  const [siguiente, setSiguiente] = useState<number | null>(null)
   const [abierto, setAbierto] = useState<Product | null>(null)
+  const centinela = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    listProducts()
-      .then((lista) => setCarga({ fase: "listo", datos: lista }))
-      .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
-
     listCategories()
       .then((lista) => setOpciones(lista))
       .catch(() => setOpciones([]))
   }, [])
+
+  useEffect(() => {
+    listProducts(elegida, null)
+      .then((pagina) => {
+        setCarga({ fase: "listo", datos: pagina.items })
+        setSiguiente(pagina.next_cursor)
+      })
+      .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
+  }, [elegida])
+
+  function cargarMas() {
+    listProducts(elegida, siguiente)
+      .then((pagina) => {
+        setCarga((antes) =>
+          antes.fase === "listo"
+            ? { fase: "listo", datos: [...antes.datos, ...pagina.items] }
+            : antes,
+        )
+        setSiguiente(pagina.next_cursor)
+      })
+      .catch(() => setCarga({ fase: "error", mensaje: "No pudimos cargar los productos" }))
+  }
+
+  useEffect(() => {
+    const marca = centinela.current
+    if (marca === null) return
+
+    const vigia = new IntersectionObserver(([entrada]) => {
+      if (entrada.isIntersecting) {
+        vigia.disconnect()
+        cargarMas()
+      }
+    })
+    vigia.observe(marca)
+
+    return () => vigia.disconnect()
+  }, [siguiente])
+
+  function elegir(id: number | null) {
+    setElegida(id)
+    setSiguiente(null)
+  }
 
   return (
     <div>
@@ -35,7 +75,7 @@ function App() {
         <button
           type="button"
           className={elegida === null ? "activo" : ""}
-          onClick={() => setElegida(null)}
+          onClick={() => elegir(null)}
         >
           Todas
         </button>
@@ -44,7 +84,7 @@ function App() {
             key={cat.id}
             type="button"
             className={elegida === cat.id ? "activo" : ""}
-            onClick={() => setElegida(cat.id)}
+            onClick={() => elegir(cat.id)}
           >
             {cat.name}
           </button>
@@ -55,20 +95,20 @@ function App() {
       {carga.fase === "error" && <p>{carga.mensaje}</p>}
       {carga.fase === "listo" && (
         <div className="catalogo">
-          {carga.datos
-            .filter((articulo) => elegida === null || articulo.category.id === elegida)
-            .map((articulo) => (
-              <ProductCard
-                key={articulo.id}
-                name={articulo.name}
-                price_cents={articulo.price_cents}
-                stock={articulo.stock}
-                image_url={articulo.image_url}
-                onOpen={() => setAbierto(articulo)}
-              />
-            ))}
+          {carga.datos.map((articulo) => (
+            <ProductCard
+              key={articulo.id}
+              name={articulo.name}
+              price_cents={articulo.price_cents}
+              stock={articulo.stock}
+              image_url={articulo.image_url}
+              onOpen={() => setAbierto(articulo)}
+            />
+          ))}
         </div>
       )}
+
+      {siguiente !== null && <div ref={centinela} className="centinela" />}
 
       {abierto && <ProductModal product={abierto} onClose={() => setAbierto(null)} />}
     </div>
