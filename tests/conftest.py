@@ -6,7 +6,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import get_session
 from app.main import app
-from app.product_model import Base
+from app.product_model import Base, Category, Product
 
 
 @pytest.fixture
@@ -27,3 +27,16 @@ def client(session):
     app.dependency_overrides[get_session] = lambda: session
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def mouse(session):
+    product = Product(
+        name="Mouse",
+        category=Category(name="perifericos"),
+        price_cents=2999,
+        stock=5,
+    )
+    session.add(product)
+    session.commit()
+    return product

@@ -8,21 +8,8 @@ from app.cart_service import (
     remove_cart_item,
     set_cart_item,
 )
-from app.product_model import CartItem, Category, Product
+from app.product_model import CartItem
 from app.product_service import ProductNotFoundError
-
-
-@pytest.fixture
-def mouse(session):
-    product = Product(
-        name="Mouse",
-        category=Category(name="perifericos"),
-        price_cents=2999,
-        stock=5,
-    )
-    session.add(product)
-    session.commit()
-    return product
 
 
 def test_each_cart_gets_a_different_token(session):

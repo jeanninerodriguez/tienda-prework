@@ -1,13 +1,25 @@
 import os
-from fastapi.middleware.cors import CORSMiddleware
+
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.cart_service import (
+    CartNotFoundError,
+    cart_summary,
+    create_cart,
+    set_cart_item,
+)
 from app.config import IMAGES_DIR
 from app.db import get_session
-from app.product_service import list_categories, list_products_page, get_product, ProductNotFoundError
-from app.cart_service import CartNotFoundError, cart_summary, create_cart
+from app.product_service import (
+    ProductNotFoundError,
+    get_product,
+    list_categories,
+    list_products_page,
+)
 
 app = FastAPI(title="Tienda API")
 
@@ -16,10 +28,14 @@ CORS_ORIGIN = os.getenv("CORS_ORIGIN", "http://localhost:5173")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[CORS_ORIGIN],
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
 )
 
 app.mount("/images", StaticFiles(directory=IMAGES_DIR), name="images")
+
+
+class CartItemIn(BaseModel):
+    quantity: int = Field(gt=0)
 
 
 @app.get("/health")
@@ -67,4 +83,19 @@ def read_cart(token: str, session: Session = Depends(get_session)):
         return cart_summary(session, token)
     except CartNotFoundError:
         raise HTTPException(status_code=404, detail="Cart not found")
-        
+
+
+@app.put("/carts/{token}/items/{product_id}")
+def put_cart_item(
+    token: str,
+    product_id: int,
+    body: CartItemIn,
+    session: Session = Depends(get_session),
+):
+    try:
+        set_cart_item(session, token, product_id, body.quantity)
+    except CartNotFoundError:
+        raise HTTPException(status_code=404, detail="Cart not found")
+    except ProductNotFoundError:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return cart_summary(session, token)
