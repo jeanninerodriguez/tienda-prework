@@ -10,6 +10,7 @@ from app.cart_service import (
     CartNotFoundError,
     cart_summary,
     create_cart,
+    remove_cart_item,
     set_cart_item,
 )
 from app.config import IMAGES_DIR
@@ -98,4 +99,17 @@ def put_cart_item(
         raise HTTPException(status_code=404, detail="Cart not found")
     except ProductNotFoundError:
         raise HTTPException(status_code=404, detail="Product not found")
+    return cart_summary(session, token)
+
+
+@app.delete("/carts/{token}/items/{product_id}")
+def delete_cart_item(
+    token: str,
+    product_id: int,
+    session: Session = Depends(get_session),
+):
+    try:
+        remove_cart_item(session, token, product_id)
+    except CartNotFoundError:
+        raise HTTPException(status_code=404, detail="Cart not found")
     return cart_summary(session, token)
