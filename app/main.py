@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.config import IMAGES_DIR
 from app.db import get_session
 from app.product_service import list_categories, list_products_page, get_product, ProductNotFoundError
+from app.cart_service import CartNotFoundError, cart_summary, create_cart
 
 app = FastAPI(title="Tienda API")
 
@@ -52,3 +53,18 @@ def read_product(product_id: int, session: Session = Depends(get_session)):
         return get_product(session, product_id)
     except ProductNotFoundError:
         raise HTTPException(status_code=404, detail="Product not found")
+
+
+@app.post("/carts", status_code=201)
+def post_cart(session: Session = Depends(get_session)):
+    cart = create_cart(session)
+    return cart_summary(session, cart.token)
+
+
+@app.get("/carts/{token}")
+def read_cart(token: str, session: Session = Depends(get_session)):
+    try:
+        return cart_summary(session, token)
+    except CartNotFoundError:
+        raise HTTPException(status_code=404, detail="Cart not found")
+        
